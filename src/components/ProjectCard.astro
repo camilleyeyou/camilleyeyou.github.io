@@ -1,0 +1,63 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Stack from './Stack.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const p = project.data;
+// No project page for these: the title links to the first real link, if any.
+const href = p.links.find((l) => l.url)?.url;
+---
+
+<article class="card">
+  <h3 class="title">{href ? <a href={href}>{p.title}</a> : p.title}</h3>
+  {p.oneLine && <p class="one">{p.oneLine}</p>}
+  <Stack items={p.stack} />
+  {p.label && <p class="status">{p.label}</p>}
+</article>
+
+<style>
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 32px;
+    letter-spacing: -0.01em;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .one {
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .card :global(.stack) {
+    font-size: 12px;
+    line-height: 19px;
+  }
+  .status {
+    padding-top: 6px;
+  }
+  @media (min-width: 768px) {
+    .card {
+      padding: 28px;
+    }
+  }
+</style>

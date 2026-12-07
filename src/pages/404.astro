@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page does not exist." noindex>
+  <section class="wrap page">
+    <p class="label">404</p>
+    <h1 class="title">This page does not exist.</h1>
+    <a class="button" href="/">Back to the home page</a>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: 72px 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(44px, calc(3.43vw + 30.6px), 80px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    max-width: 900px;
+  }
+  @media (min-width: 768px) {
+    .page {
+      padding-block: 120px 160px;
+      gap: 32px;
+    }
+  }
+</style>

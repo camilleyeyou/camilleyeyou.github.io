@@ -1,0 +1,29 @@
+---
+// → / ← drawn as SVG: the self-hosted latin font subsets have no arrow
+// glyphs, so a text arrow would fall back to a different system font per OS.
+interface Props {
+  dir?: 'right' | 'left';
+}
+const { dir = 'right' } = Astro.props;
+---
+
+<svg
+  class="arrow"
+  viewBox="0 0 16 16"
+  width="16"
+  height="16"
+  aria-hidden="true"
+  focusable="false"
+  style={dir === 'left' ? 'transform: scaleX(-1)' : undefined}
+>
+  <path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+
+<style>
+  .arrow {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    vertical-align: -0.1em;
+  }
+</style>

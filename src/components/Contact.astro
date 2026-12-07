@@ -1,0 +1,108 @@
+---
+import { getSite } from '../lib/data';
+
+const { profile, cvUrl } = await getSite();
+// "Based in Buea, Cameroon, ..." -> "Buea, Cameroon" (words from the Subline)
+const location = profile.subline?.match(/^Based in ([^,]+, [^,]+)/)?.[1];
+const year = new Date().getFullYear();
+
+const links = [
+  profile.email && { href: `mailto:${profile.email}`, label: 'Email' },
+  profile.github && { href: profile.github, label: 'GitHub' },
+  profile.linkedin && { href: profile.linkedin, label: 'LinkedIn' },
+  cvUrl && { href: cvUrl, label: 'Download CV' },
+].filter(Boolean) as { href: string; label: string }[];
+---
+
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <h2 class="headline">Let’s talk.</h2>
+    {profile.availability && <p class="sub">{profile.availability}</p>}
+    {
+      links.length > 0 && (
+        <ul class="links" role="list">
+          {links.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="foot">
+      <p>© {year} {profile.name}</p>
+      {location && <p>{location}</p>}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .contact {
+    background: var(--band);
+    color: var(--band-ink);
+    padding-block: 64px 24px;
+  }
+  .headline {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(56px, calc(3.05vw + 44px), 88px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+  .sub {
+    margin-top: 24px;
+    max-width: 620px;
+    color: var(--band-muted);
+    font-size: 17px;
+    line-height: 27px;
+  }
+  .links {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-block: 8px 24px;
+  }
+  .links a {
+    color: var(--band-ink);
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 26px;
+    text-underline-offset: 4px;
+  }
+  .links a:hover {
+    color: var(--band-muted);
+  }
+  .foot {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--band-rule);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--band-muted);
+  }
+  @media (min-width: 768px) {
+    .contact {
+      padding-block: 112px 40px;
+    }
+    .sub {
+      margin-top: 40px;
+      font-size: 19px;
+      line-height: 30px;
+    }
+    .links {
+      margin-top: 40px;
+      flex-direction: row;
+      gap: 40px;
+      padding-block: 8px 56px;
+    }
+    .foot {
+      margin-top: 40px;
+      padding-top: 40px;
+    }
+  }
+</style>

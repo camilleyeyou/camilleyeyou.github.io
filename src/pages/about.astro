@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getSite, splitLead } from '../lib/data';
+
+const { profile, about, photo, cvUrl } = await getSite();
+const { lead, body } = splitLead(about);
+---
+
+<Base title="About" description={about[0]}>
+  <article class:list={['wrap', 'page', { 'has-photo': photo }]}>
+    <h1 class="title">About</h1>
+    {
+      photo && (
+        <Image
+          class="photo"
+          src={photo}
+          alt={profile.name}
+          widths={[360, 720, 1080]}
+          sizes="(min-width: 900px) 360px, calc(100vw - 48px)"
+          loading="eager"
+          fetchpriority="high"
+        />
+      )
+    }
+    <div class="text">
+      {lead && <p class="lead">{lead}</p>}
+      {body.map((para) => <p>{para}</p>)}
+      {
+        cvUrl && (
+          <a class="button cv" href={cvUrl} download>
+            Download CV
+          </a>
+        )
+      }
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page {
+    padding-block: 48px 96px;
+    display: grid;
+    gap: 32px;
+  }
+  .title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(44px, calc(3.43vw + 30.6px), 80px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .photo {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: 680px;
+    color: var(--soft);
+  }
+  .lead {
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 34px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .cv {
+    margin-top: 12px;
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-block: 88px 120px;
+      grid-template-columns: minmax(0, 680px);
+      column-gap: 80px;
+      row-gap: 56px;
+    }
+    .page.has-photo {
+      grid-template-columns: minmax(0, 680px) 360px;
+      justify-content: space-between;
+    }
+    .title {
+      grid-column: 1 / -1;
+    }
+    .photo {
+      grid-column: 2;
+      grid-row: 2;
+      max-height: none;
+      height: 440px;
+    }
+    .lead {
+      font-size: 32px;
+      line-height: 42px;
+    }
+  }
+</style>

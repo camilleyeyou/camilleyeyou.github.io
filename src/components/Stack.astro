@@ -1,0 +1,21 @@
+---
+// The stack as one quiet mono line. A real space follows each item so the
+// line can wrap between items (the dot separator comes from CSS).
+interface Props {
+  items: string[];
+  label?: string;
+}
+const { items, label = 'Stack' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <ul class="stack" role="list" aria-label={label}>
+      {items.map((s) => (
+        <>
+          <li>{s}</li>{' '}
+        </>
+      ))}
+    </ul>
+  )
+}

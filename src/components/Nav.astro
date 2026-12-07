@@ -1,0 +1,124 @@
+---
+import { getSite } from '../lib/data';
+
+const { profile, cvUrl } = await getSite();
+const path = Astro.url.pathname;
+
+const links = [
+  { href: '/#work', label: 'Work' },
+  { href: '/about/', label: 'About', current: path === '/about/' },
+  ...(cvUrl ? [{ href: cvUrl, label: 'CV' }] : []),
+  { href: '#contact', label: 'Contact', accent: true },
+];
+---
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="wordmark" href="/">{profile.name}</a>
+    <nav aria-label="Main">
+      <ul class="links-desktop" role="list">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class:list={{ accent: l.accent }} aria-current={l.current ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <details class="menu">
+        <summary>Menu</summary>
+        <ul role="list">
+          {
+            links.map((l) => (
+              <li>
+                <a href={l.href} class:list={{ accent: l.accent }} aria-current={l.current ? 'page' : undefined}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 24px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 24px;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  nav a.accent {
+    color: var(--accent);
+  }
+  .links-desktop {
+    display: none;
+  }
+
+  .menu {
+    position: relative;
+  }
+  .menu summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--ink);
+    padding: 10px 0 10px 12px;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu ul {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 5;
+    min-width: 180px;
+    padding: 8px 0;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+  .menu li a {
+    display: block;
+    padding: 10px 18px;
+  }
+
+  @media (min-width: 768px) {
+    .nav-inner {
+      min-height: 88px;
+    }
+    .links-desktop {
+      display: flex;
+      gap: 36px;
+    }
+    .menu {
+      display: none;
+    }
+  }
+</style>

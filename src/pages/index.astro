@@ -1,0 +1,374 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Arrow from '../components/Arrow.astro';
+import { getProjects, getSite, pad, splitLead } from '../lib/data';
+
+const { profile, about, photo, cvUrl } = await getSite();
+const featured = await getProjects('featured');
+const more = await getProjects('more');
+
+// Home "About": the first sentence as a lead, the rest as one short body.
+const { lead, body: bodyParas } = splitLead(about);
+const body = bodyParas.join(' ');
+---
+
+<Base>
+  <section class="hero wrap" aria-labelledby="headline">
+    {profile.eyebrow && <p class="eyebrow">{profile.eyebrow}</p>}
+    <h1 id="headline" class="headline">{profile.headline}</h1>
+    <div class="hero-row">
+      <div class="intro">
+        {profile.subline && <p class="subline">{profile.subline}</p>}
+        {profile.availability && <p class="pill">{profile.availability}</p>}
+        <div class="cta">
+          <a class="button" href="#work">See the work ↓</a>
+          {cvUrl && <a class="cv" href={cvUrl}>Download CV</a>}
+        </div>
+      </div>
+      {
+        profile.now.length > 0 && (
+          <div class="now">
+            <h2 class="now-label">Now</h2>
+            <dl>
+              {profile.now.map((n) => (
+                <div class="now-row">
+                  <dt>{n.label}</dt>
+                  <dd>{n.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="work wrap" id="work" aria-labelledby="work-label">
+        <div class="section-head">
+          <h2 class="label" id="work-label">Selected work</h2>
+          <p class="count">{pad(featured.length)}<span class="count-word"> projects</span></p>
+        </div>
+        <div class="rows">
+          {featured.map((p) => (
+            <ProjectRow project={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    more.length > 0 && (
+      <section class="more wrap" aria-labelledby="more-label">
+        <h2 class="label" id="more-label">More projects</h2>
+        <div class="cards">
+          {more.map((p) => (
+            <ProjectCard project={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    about.length > 0 && (
+      <section class="about" aria-labelledby="about-label">
+        <div class:list={['wrap', 'about-grid', { 'has-photo': photo }]}>
+          <h2 class="label" id="about-label">About</h2>
+          {photo && (
+            <Image
+              class="photo"
+              src={photo}
+              alt={profile.name}
+              widths={[280, 560, 840]}
+              sizes="(min-width: 900px) 280px, calc(100vw - 48px)"
+              loading="lazy"
+            />
+          )}
+          <div class="about-body">
+            <p class="lead">{lead}</p>
+            {body && <p class="about-text">{body}</p>}
+            <a class="link-accent more-link" href="/about/">More about me <Arrow /></a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-block: 40px 72px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: pre-wrap;
+    margin-bottom: 24px;
+  }
+  .headline {
+    font-family: var(--serif);
+    font-weight: 400;
+    /* 44/48 at 390 wide, 80/86 at 1440 wide */
+    font-size: clamp(44px, calc(3.43vw + 30.6px), 80px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    max-width: 1080px;
+  }
+  .hero-row {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 700px;
+  }
+  .subline {
+    color: var(--soft);
+    font-size: 17px;
+    line-height: 27px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 16px 9px 14px;
+    background: var(--pill);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--soft);
+  }
+  .pill::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    transform: translateY(-1px);
+  }
+  .cta {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+  .cv {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+  .now {
+    width: 100%;
+    max-width: 700px;
+  }
+  .now-label {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 28px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .now-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 12px;
+    padding-block: 13px 12px;
+    border-top: 1px solid var(--rule);
+    line-height: 22px;
+  }
+  .now-row dt {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .now-row dd {
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-block: 88px 104px;
+    }
+    .eyebrow {
+      font-size: 13px;
+      line-height: 20px;
+      margin-bottom: 44px;
+    }
+    .hero-row {
+      margin-top: 44px;
+    }
+    .subline {
+      font-size: 20px;
+      line-height: 32px;
+    }
+    .intro {
+      gap: 28px;
+    }
+    .cta {
+      flex-direction: row;
+      align-items: center;
+      gap: 28px;
+      padding-top: 8px;
+      width: auto;
+    }
+  }
+  @media (min-width: 1100px) {
+    .hero-row {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 48px;
+    }
+    .now {
+      width: 360px;
+      flex: none;
+    }
+    .now-row {
+      grid-template-columns: 88px 1fr;
+      gap: 16px;
+      padding-block: 14px;
+    }
+  }
+
+  /* Selected work */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 16px;
+  }
+  .count {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--muted);
+  }
+  .rows {
+    border-bottom: 1px solid var(--rule);
+  }
+  .count-word {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .section-head {
+      padding-bottom: 20px;
+    }
+    .count {
+      font-size: 13px;
+    }
+    .count-word {
+      display: inline;
+    }
+  }
+
+  /* More projects */
+  .more {
+    padding-block: 72px;
+  }
+  .cards {
+    margin-top: 16px;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .more {
+      padding-block: 104px 112px;
+    }
+    .cards {
+      margin-top: 28px;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+  }
+
+  /* About band */
+  .about {
+    background: var(--tint);
+    padding-block: 56px;
+  }
+  .about-grid {
+    display: grid;
+    gap: 24px;
+  }
+  .photo {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .about-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .lead {
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 34px;
+    letter-spacing: -0.01em;
+  }
+  .about-text {
+    color: var(--soft);
+    max-width: 616px;
+  }
+  .more-link {
+    font-size: 15px;
+    line-height: 22px;
+  }
+  @media (min-width: 900px) {
+    .about {
+      padding-block: 104px;
+    }
+    .about-grid {
+      grid-template-columns: 176px minmax(0, 616px);
+      column-gap: 64px;
+      align-items: start;
+    }
+    .about-grid.has-photo {
+      grid-template-columns: 176px minmax(0, 616px) 280px;
+      justify-content: space-between;
+    }
+    .about-grid .label {
+      line-height: 42px;
+    }
+    .photo {
+      grid-column: 3;
+      grid-row: 1;
+      height: 340px;
+      max-height: none;
+    }
+    .about-body {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .lead {
+      font-size: 32px;
+      line-height: 42px;
+    }
+  }
+</style>

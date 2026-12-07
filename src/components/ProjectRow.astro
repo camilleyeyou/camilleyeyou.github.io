@@ -1,0 +1,126 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Stack from './Stack.astro';
+import Arrow from './Arrow.astro';
+import { pad, projectPath } from '../lib/data';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const p = project.data;
+const href = projectPath(project.id);
+const titleId = `row-${project.id}`;
+---
+
+<article class="row" aria-labelledby={titleId}>
+  <p class="num">{pad(p.order)}</p>
+  <div class="body">
+    <h3 class="title" id={titleId}><a href={href}>{p.title}</a></h3>
+    {p.oneLine && <p class="one">{p.oneLine}</p>}
+    <Stack items={p.stack} />
+  </div>
+  <div class="meta">
+    {p.label && <p class="status">{p.label}</p>}
+    <a class="link-accent view" href={href} aria-hidden="true" tabindex="-1">View project <Arrow /></a>
+  </div>
+</article>
+
+<style>
+  .row {
+    position: relative;
+    border-top: 1px solid var(--rule);
+    padding-block: 28px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'num meta'
+      'body body'
+      'view view';
+    row-gap: 12px;
+  }
+  .num {
+    grid-area: num;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--muted);
+  }
+  .body {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .meta {
+    display: contents;
+  }
+  .meta .status {
+    grid-area: meta;
+    font-size: 12px;
+  }
+  .view {
+    grid-area: view;
+    justify-self: start;
+  }
+  .title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 36px;
+    letter-spacing: -0.015em;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  /* The whole row is one click target; the title link carries the name. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .row:hover .title a,
+  .title a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  .row:hover .view {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .one {
+    color: var(--soft);
+  }
+
+  @media (min-width: 900px) {
+    .row {
+      padding-block: 36px;
+      grid-template-columns: 96px 1fr 220px;
+      grid-template-areas: 'num body meta';
+      column-gap: 48px;
+    }
+    .num {
+      font-size: 13px;
+      line-height: 44px;
+    }
+    .body {
+      gap: 14px;
+    }
+    .title {
+      font-size: 38px;
+      line-height: 44px;
+    }
+    .meta {
+      grid-area: meta;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      padding-top: 10px;
+    }
+    .meta .status {
+      font-size: 13px;
+    }
+  }
+</style>

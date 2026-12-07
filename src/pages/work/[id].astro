@@ -1,0 +1,338 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Stack from '../../components/Stack.astro';
+import Arrow from '../../components/Arrow.astro';
+import { findImage } from '../../lib/assets';
+import { getProjects, pad, projectPath } from '../../lib/data';
+
+export const getStaticPaths = (async () => {
+  const featured = await getProjects('featured');
+  return featured.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: featured[(i + 1) % featured.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, next } = Astro.props;
+const p = project.data;
+
+// "What I built" may hold a sentence followed by "1. ..." lines.
+type Block = { type: 'p'; text: string } | { type: 'ol'; items: string[] };
+function blocks(text?: string): Block[] {
+  if (!text) return [];
+  const out: Block[] = [];
+  for (const line of text.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const item = line.match(/^\d+\.\s+(.*)$/);
+    const last = out[out.length - 1];
+    if (item) {
+      if (last?.type === 'ol') last.items.push(item[1]);
+      else out.push({ type: 'ol', items: [item[1]] });
+    } else {
+      out.push({ type: 'p', text: line });
+    }
+  }
+  return out;
+}
+
+const sections = [
+  { title: 'Problem', blocks: blocks(p.problem) },
+  { title: 'What I built', blocks: blocks(p.built) },
+  { title: 'Worth showing', blocks: blocks(p.worthShowing) },
+  { title: 'Result', blocks: blocks(p.result) },
+].filter((s) => s.blocks.length > 0);
+
+const linkLabel = (l: { kind: string; label: string | null }) =>
+  l.kind === 'Dispatch link' ? 'Dispatch' : l.label ? `${l.kind} (${l.label})` : l.kind;
+
+const shots = p.screenshots
+  .map((s, i) => ({ ...s, image: findImage(s.path), n: i + 1 }))
+  .filter((s) => s.image);
+---
+
+<Base title={p.title} description={p.oneLine}>
+  <article class="wrap project">
+    <a class="back link-accent" href="/#work"><Arrow dir="left" /> All work</a>
+    <header class="head">
+      <p class="num">{pad(p.order)}</p>
+      <h1 class="title">{p.title}</h1>
+      {p.oneLine && <p class="one">{p.oneLine}</p>}
+    </header>
+
+    <dl class="facts">
+      {
+        p.status && (
+          <div>
+            <dt class="label">Status</dt>
+            <dd class="status">{p.status}</dd>
+          </div>
+        )
+      }
+      {
+        p.role && (
+          <div>
+            <dt class="label">Role</dt>
+            <dd>{p.role}</dd>
+          </div>
+        )
+      }
+      {
+        p.stack.length > 0 && (
+          <div>
+            <dt class="label">Stack</dt>
+            <dd>
+              <Stack items={p.stack} />
+            </dd>
+          </div>
+        )
+      }
+      {
+        p.links.length > 0 && (
+          <div>
+            <dt class="label">Links</dt>
+            <dd>
+              <ul class="links" role="list">
+                {p.links.map((l) =>
+                  l.url ? (
+                    <li>
+                      <a href={l.url}>{linkLabel(l)}</a>
+                    </li>
+                  ) : (
+                    <li class="plain">
+                      {l.kind}: {l.label}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+
+    <div class="sections">
+      {
+        sections.map((s) => (
+          <section class="section">
+            <h2 class="label">{s.title}</h2>
+            <div class="text">
+              {s.blocks.map((b) =>
+                b.type === 'p' ? (
+                  <p>{b.text}</p>
+                ) : (
+                  <ol>
+                    {b.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ol>
+                ),
+              )}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    {
+      shots.length > 0 && (
+        <section class="shots" aria-label="Screenshots">
+          {shots.map((s) => (
+            <figure>
+              <Image
+                src={s.image!}
+                alt={s.caption ?? `${p.title}, screenshot ${s.n}`}
+                widths={[600, 1200, 2400]}
+                sizes="(min-width: 1440px) 1200px, calc(100vw - 48px)"
+                loading="lazy"
+              />
+              {s.caption && <figcaption>{s.caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      next && next.id !== project.id && (
+        <nav class="next" aria-label="Next project">
+          <p class="label">Next project</p>
+          <a href={projectPath(next.id)}>{next.data.title} <Arrow /></a>
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .project {
+    padding-block: 32px 80px;
+  }
+  .back {
+    display: inline-block;
+  }
+  .head {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 960px;
+  }
+  .num {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+  }
+  .title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(40px, calc(2.67vw + 29.6px), 68px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .one {
+    color: var(--soft);
+    font-size: 18px;
+    line-height: 29px;
+    max-width: 760px;
+  }
+
+  .facts {
+    margin-top: 40px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+  }
+  .facts > div {
+    display: grid;
+    gap: 6px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .facts dd {
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .facts .status {
+    display: flex;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+  .links a {
+    color: var(--accent);
+    font-weight: 500;
+    text-underline-offset: 3px;
+  }
+  .plain {
+    color: var(--soft);
+  }
+
+  .sections {
+    margin-top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .section {
+    display: grid;
+    gap: 12px;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 680px;
+    color: var(--soft);
+  }
+  .text ol {
+    margin: 0;
+    padding-left: 1.4em;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .text li::marker {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+
+  .shots {
+    margin-top: 64px;
+    display: grid;
+    gap: 24px;
+  }
+  .shots img {
+    width: 100%;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .next {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    gap: 8px;
+  }
+  .next a {
+    font-family: var(--serif);
+    font-size: 30px;
+    line-height: 36px;
+    text-decoration: none;
+  }
+  .next a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+
+  @media (min-width: 900px) {
+    .project {
+      padding-block: 48px 120px;
+    }
+    .head {
+      margin-top: 64px;
+      gap: 20px;
+    }
+    .one {
+      font-size: 20px;
+      line-height: 32px;
+    }
+    .facts {
+      margin-top: 56px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .facts > div {
+      border-bottom: 0;
+      padding-block: 20px;
+      align-content: start;
+    }
+    .sections {
+      margin-top: 80px;
+      gap: 56px;
+    }
+    .section {
+      grid-template-columns: 240px minmax(0, 680px);
+      column-gap: 64px;
+    }
+    .section .label {
+      padding-top: 4px;
+    }
+    .next a {
+      font-size: 38px;
+      line-height: 44px;
+    }
+  }
+</style>
