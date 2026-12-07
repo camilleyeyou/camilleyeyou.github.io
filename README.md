@@ -1,6 +1,6 @@
 # camilleyeyou.github.io
 
-Personal portfolio for Camille Yeyou. Astro 7, static output, published to GitHub Pages.
+Personal portfolio for Camille Yeyou. Astro 7, static output. Live at https://camilleyeyou.vercel.app, mirrored at https://camilleyeyou.github.io.
 
 ## Preview locally
 
@@ -37,20 +37,20 @@ Builds the site, lists every TODO still open in `CONTENT.md`, and fails if CONTE
 
 ## Deploying
 
-`.github/workflows/deploy.yml` builds and publishes on every push to `main` (and on manual runs).
+Two hosts publish the same build on every push to `main`:
 
-One-time setup on GitHub:
+- **Vercel (main address): https://camilleyeyou.vercel.app.** Vercel project `camilleyeyou`, connected to this GitHub repository. `vercel.json` sets the build command (`npm run check`, so a broken site is never published), the output folder (`dist`) and trailing-slash redirects. Pushes to other branches get preview URLs.
+- **GitHub Pages (mirror): https://camilleyeyou.github.io.** `.github/workflows/deploy.yml`, with **Settings → Pages → Source** set to **GitHub Actions**. Some networks can't reach GitHub Pages, which is why Vercel is the main address.
 
-1. Create a public repository named `camilleyeyou.github.io` and push this folder to `main`. Commit `package-lock.json`.
-2. In the repository, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-
-The site is then at https://camilleyeyou.github.io.
+Canonical links, the sitemap and Open Graph tags all point at `SITE_URL` (the Vercel address), so search engines treat the mirror as a copy.
 
 ## Site address and custom domain
 
 The address is one setting: `SITE_URL` in `astro.config.mjs`. It feeds canonical links, the sitemap and Open Graph tags.
 
-To move to a custom domain later (say `camilleyeyou.com`), in this order:
+**On Vercel (recommended, since Vercel is the main host):** in the Vercel project, **Settings → Domains → Add**, enter the domain and add the DNS records Vercel shows. Then set `SITE_URL` to the new domain and push.
+
+**On GitHub Pages** (say `camilleyeyou.com`), in this order:
 
 1. **Verify the domain** (protects it from takeover). On GitHub: your profile picture → **Settings → Pages → Add a domain**. Add the `TXT` record it shows (`_github-pages-challenge-camilleyeyou.<domain>`) at your registrar, then click **Verify**. Keep the TXT record afterwards.
 2. **Add it to the repository.** Repository **Settings → Pages → Custom domain**: enter the domain and save. GitHub recommends doing this *before* touching DNS.
